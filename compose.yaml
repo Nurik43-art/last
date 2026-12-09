@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: campus_dev
+      POSTGRES_DB: campus_share
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - campus_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus -d campus_share"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Whole app in containers: docker compose --profile app up --build
+  # then open http://127.0.0.1:8000/app/
+  api:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://campus:campus_dev@db:5432/campus_share
+      JWT_SECRET_KEY: compose-local-secret-key-change-me-at-least-32-bytes
+      APP_ENV: development
+      CORS_ORIGINS: "*"
+      SEED_DEMO_DATA: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  campus_data:

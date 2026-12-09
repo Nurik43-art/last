@@ -1,0 +1,59 @@
+# Render Blueprint: creates PostgreSQL, the FastAPI backend and the static frontend.
+# Dashboard -> New -> Blueprint -> pick this repository -> Apply.
+databases:
+  - name: campus-share-db
+    databaseName: campus_share
+    user: campus
+    plan: free
+
+services:
+  # ---------- Backend: FastAPI + Alembic ----------
+  - type: web
+    name: campus-share-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Free instances have no pre-deploy step, so start.sh runs migrations first.
+    startCommand: sh scripts/start.sh
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: campus-share-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      # Comma-separated frontend origins. After the first deploy you can set it to
+      # https://campus-share-web.onrender.com (tokens use the Authorization header, not cookies).
+      - key: CORS_ORIGINS
+        value: "*"
+      # Creates the demo accounts from README so the app can be tried right away.
+      - key: SEED_DEMO_DATA
+        value: "true"
+
+  # ---------- Frontend: static site ----------
+  - type: web
+    name: campus-share-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: sh build.sh
+    staticPublishPath: .
+    envVars:
+      # Public URL of the backend above. Change it if Render gave your API a different address.
+      - key: API_BASE_URL
+        value: https://campus-share-api.onrender.com
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
