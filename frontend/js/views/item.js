@@ -341,6 +341,7 @@ export async function itemFormView(root, ctx) {
     try {
       const saved = await withBusy(form.querySelector("[type=submit]"), "Saving…", async () => {
         const result = await (editingId ? api.updateItem(editingId, payload) : api.createItem(payload));
+        if (!result || !result.id) return null; // server answered without a body: nothing to attach a photo to
         if (photo) {
           try {
             await api.uploadItemImage(result.id, photo);
@@ -351,7 +352,8 @@ export async function itemFormView(root, ctx) {
         return result;
       });
       toast(editingId ? "Changes saved." : "Listing published.", "success");
-      navigate(`/items/${saved.id}`);
+      // Fall back to "My items" if the server's reply had no item in it.
+      navigate(saved && saved.id ? `/items/${saved.id}` : editingId ? `/items/${editingId}` : "/my-items");
     } catch (error) {
       showError(form, error);
     }
