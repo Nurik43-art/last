@@ -136,6 +136,12 @@ export async function request(path, { method = "GET", body, query, auth = true, 
 
   let data = null;
   const text = await response.text();
+  const isJson = (response.headers.get("Content-Type") || "").includes("json");
+  // The API always answers in JSON. HTML, plain text or an empty body here means
+  // API_BASE_URL points at something else (usually the static website itself).
+  if ((text && !isJson) || (!text && response.ok)) {
+    throw new ApiError(0, `${API_BASE} is not the CampusShare API. On Render, set API_BASE_URL of campus-share-web to the address of campus-share-api, then redeploy.`);
+  }
   if (text) {
     try { data = JSON.parse(text); } catch (_) { data = { detail: text }; }
   }
