@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CampusShare: borrow and lend on campus</title>
+  <meta name="description" content="Students lend each other textbooks, calculators, instruments and sports gear.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231D2B53'/%3E%3Crect x='8' y='7' width='5' height='18' rx='1' fill='%23FFD84D'/%3E%3Crect x='15' y='7' width='4' height='18' rx='1' fill='%23fff'/%3E%3Crect x='21' y='9' width='4' height='16' rx='1' fill='%238FB3FF' transform='rotate(-8 23 17)'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Apply the saved theme before the first paint, so dark mode never flashes white. -->
+  <script>
+    try {
+      var t = localStorage.getItem("campusshare.theme");
+      document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch (e) {}
+  </script>
+  <!-- API address. Locally it is detected automatically; on hosting, build.sh writes it from API_BASE_URL. -->
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#/" aria-label="CampusShare home">
+        <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        CampusShare
+      </a>
+      <nav class="nav" aria-label="Main"><div id="nav-links" class="nav__links"></div></nav>
+      <div id="nav-user" class="nav__user"></div>
+    </div>
+  </header>
+  <main id="view" class="page" tabindex="-1">
+    <noscript><p>CampusShare needs JavaScript to run.</p></noscript>
+  </main>
+  <footer class="footer">
+    <p>CampusShare, Web Programming Fundamentals team project. API: <code id="api-base"></code>. <a id="docs-link" href="#">API documentation</a></p>
+  </footer>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

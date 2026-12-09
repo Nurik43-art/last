@@ -1,0 +1,5 @@
+# Alternative frontend hosting on Netlify: set "Base directory" to frontend
+# and the API_BASE_URL environment variable to your backend URL.
+[build]
+  command = "sh build.sh"
+  publish = "."
